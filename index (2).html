@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BookWorm Library</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: radial-gradient(circle at top, #243b78, #080b1a 55%, #02030a);
+  color: white;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(white 1px, transparent 1px),
+    radial-gradient(#7dd3fc 1px, transparent 1px);
+  background-size: 70px 70px, 120px 120px;
+  opacity: 0.25;
+  animation: stars 40s linear infinite;
+  z-index: -2;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(124,58,237,.25), rgba(14,165,233,.18));
+  z-index: -1;
+}
+
+@keyframes stars {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 1000px 1000px, -800px 800px; }
+}
+
+header {
+  text-align: center;
+  padding: 70px 20px 35px;
+}
+
+header h1 {
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  background: linear-gradient(90deg, #fff, #a5f3fc, #c084fc);
+  -webkit-background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 35px rgba(168,85,247,.55);
+}
+
+header p {
+  margin-top: 15px;
+  color: #cbd5e1;
+  font-size: 1.1rem;
+}
+
+.controls {
+  max-width: 1000px;
+  margin: 20px auto 40px;
+  padding: 0 20px;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.search-box, select {
+  width: min(100%, 430px);
+  padding: 16px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(15px);
+  color: white;
+  outline: none;
+  font-size: 1rem;
+  box-shadow: 0 0 25px rgba(56,189,248,.18);
+}
+
+.search-box::placeholder {
+  color: #cbd5e1;
+}
+
+select option {
+  color: black;
+}
+
+.stats {
+  text-align: center;
+  color: #bae6fd;
+  margin-bottom: 25px;
+}
+
+.book-grid {
+  max-width: 1450px;
+  margin: auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 25px;
+}
+
+.book-card {
+  background: rgba(255,255,255,.09);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 24px;
+  padding: 22px;
+  min-height: 300px;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  transition: .35s ease;
+}
+
+.book-card:hover {
+  transform: translateY(-10px) scale(1.02);
+  border-color: #67e8f9;
+  box-shadow: 0 0 45px rgba(56,189,248,.35);
+}
+
+.book-card::before {
+  content: "";
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(192,132,252,.45), transparent 70%);
+  top: -50px;
+  right: -50px;
+}
+
+.book-cover {
+  width: 100%;
+  height: 130px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #0f172a, #312e81, #0ea5e9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  margin-bottom: 18px;
+  box-shadow: inset 0 0 30px rgba(255,255,255,.15);
+}
+
+.book-card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 8px;
+  color: #f8fafc;
+}
+
+.author {
+  color: #a5f3fc;
+  font-size: .9rem;
+  margin-bottom: 12px;
+}
+
+.genre {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(125,211,252,.16);
+  color: #bae6fd;
+  font-size: .78rem;
+  margin-bottom: 12px;
+}
+
+.desc {
+  color: #cbd5e1;
+  font-size: .88rem;
+  line-height: 1.45;
+}
+
+.no-results {
+  text-align: center;
+  display: none;
+  padding: 60px 20px;
+  color: #bae6fd;
+  font-size: 1.3rem;
+}
+
+footer {
+  text-align: center;
+  padding: 45px 20px;
+  color: #94a3b8;
+}
+
+@media(max-width: 600px) {
+  header {
+    padding-top: 45px;
+  }
+
+  .book-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>BookWorm</h1>
+  <p>A magical online library for students, dreamers, and book lovers.</p>
+</header>
+
+<section class="controls">
+  <input id="searchInput" class="search-box" type="text" placeholder="Search 120+ famous books..." />
+
+  <select id="genreFilter">
+    <option value="all">All Genres</option>
+    <option value="Fantasy">Fantasy</option>
+    <option value="Classic">Classic</option>
+    <option value="Science Fiction">Science Fiction</option>
+    <option value="History">History</option>
+    <option value="Mystery">Mystery</option>
+    <option value="Young Adult">Young Adult</option>
+    <option value="Philosophy">Philosophy</option>
+    <option value="Biography">Biography</option>
+    <option value="Asian Literature">Asian Literature</option>
+  </select>
+</section>
+
+<div class="stats" id="stats"></div>
+
+<main>
+  <section class="book-grid" id="bookGrid"></section>
+  <div class="no-results" id="noResults">No books found in the galaxy ✨</div>
+</main>
+
+<footer>
+  <p>© 2026 BookWorm. Read beyond the stars.</p>
+</footer>
+
+<script>
+const books = [
+  ["A Game of Thrones", "George R. R. Martin", "Fantasy"],
+  ["A Clash of Kings", "George R. R. Martin", "Fantasy"],
+  ["A Storm of Swords", "George R. R. Martin", "Fantasy"],
+  ["A Feast for Crows", "George R. R. Martin", "Fantasy"],
+  ["A Dance with Dragons", "George R. R. Martin", "Fantasy"],
+
+  ["Harry Potter and the Philosopher's Stone", "J. K. Rowling", "Fantasy"],
+  ["Harry Potter and the Chamber of Secrets", "J. K. Rowling", "Fantasy"],
+  ["Harry Potter and the Prisoner of Azkaban", "J. K. Rowling", "Fantasy"],
+  ["Harry Potter and the Goblet of Fire", "J. K. Rowling", "Fantasy"],
+  ["Harry Potter and the Order of the Phoenix", "J. K. Rowling", "Fantasy"],
+  ["Harry Potter and the Half-Blood Prince", "J. K. Rowling", "Fantasy"],
+  ["Harry Potter and the Deathly Hallows", "J. K. Rowling", "Fantasy"],
+
+  ["Shogun", "James Clavell", "Asian Literature"],
+  ["Tai-Pan", "James Clavell", "Asian Literature"],
+  ["Gai-Jin", "James Clavell", "Asian Literature"],
+  ["King Rat", "James Clavell", "Asian Literature"],
+  ["Noble House", "James Clavell", "Asian Literature"],
+  ["Whirlwind", "James Clavell", "Asian Literature"],
+
+  ["A Short History of the World", "H. G. Wells", "History"],
+  ["The Time Machine", "H. G. Wells", "Science Fiction"],
+  ["The War of the Worlds", "H. G. Wells", "Science Fiction"],
+  ["The Invisible Man", "H. G. Wells", "Science Fiction"],
+
+  ["Pride and Prejudice", "Jane Austen", "Classic"],
+  ["Sense and Sensibility", "Jane Austen", "Classic"],
+  ["Emma", "Jane Austen", "Classic"],
+  ["Jane Eyre", "Charlotte Bronte", "Classic"],
+  ["Wuthering Heights", "Emily Bronte", "Classic"],
+  ["Great Expectations", "Charles Dickens", "Classic"],
+  ["Oliver Twist", "Charles Dickens", "Classic"],
+  ["David Copperfield", "Charles Dickens", "Classic"],
+  ["A Tale of Two Cities", "Charles Dickens", "Classic"],
+  ["The Count of Monte Cristo", "Alexandre Dumas", "Classic"],
+  ["The Three Musketeers", "Alexandre Dumas", "Classic"],
+  ["Les Miserables", "Victor Hugo", "Classic"],
+  ["The Hunchback of Notre-Dame", "Victor Hugo", "Classic"],
+  ["Moby-Dick", "Herman Melville", "Classic"],
+  ["Little Women", "Louisa May Alcott", "Classic"],
+  ["The Adventures of Tom Sawyer", "Mark Twain", "Classic"],
+  ["Adventures of Huckleberry Finn", "Mark Twain", "Classic"],
+  ["The Picture of Dorian Gray", "Oscar Wilde", "Classic"],
+  ["Dracula", "Bram Stoker", "Classic"],
+  ["Frankenstein", "Mary Shelley", "Classic"],
+  ["The Scarlet Letter", "Nathaniel Hawthorne", "Classic"],
+  ["The Grapes of Wrath", "John Steinbeck", "Classic"],
+  ["Of Mice and Men", "John Steinbeck", "Classic"],
+  ["To Kill a Mockingbird", "Harper Lee", "Classic"],
+  ["The Great Gatsby", "F. Scott Fitzgerald", "Classic"],
+  ["The Catcher in the Rye", "J. D. Salinger", "Classic"],
+  ["Lord of the Flies", "William Golding", "Classic"],
+  ["Animal Farm", "George Orwell", "Classic"],
+  ["1984", "George Orwell", "Classic"],
+  ["Brave New World", "Aldous Huxley", "Science Fiction"],
+  ["Fahrenheit 451", "Ray Bradbury", "Science Fiction"],
+
+  ["The Hobbit", "J. R. R. Tolkien", "Fantasy"],
+  ["The Fellowship of the Ring", "J. R. R. Tolkien", "Fantasy"],
+  ["The Two Towers", "J. R. R. Tolkien", "Fantasy"],
+  ["The Return of the King", "J. R. R. Tolkien", "Fantasy"],
+  ["The Silmarillion", "J. R. R. Tolkien", "Fantasy"],
+  ["The Lion, the Witch and the Wardrobe", "C. S. Lewis", "Fantasy"],
+  ["Prince Caspian", "C. S. Lewis", "Fantasy"],
+  ["The Voyage of the Dawn Treader", "C. S. Lewis", "Fantasy"],
+  ["The Name of the Wind", "Patrick Rothfuss", "Fantasy"],
+  ["The Wise Man's Fear", "Patrick Rothfuss", "Fantasy"],
+  ["Mistborn", "Brandon Sanderson", "Fantasy"],
+  ["The Way of Kings", "Brandon Sanderson", "Fantasy"],
+  ["The Final Empire", "Brandon Sanderson", "Fantasy"],
+  ["Eragon", "Christopher Paolini", "Fantasy"],
+  ["The Golden Compass", "Philip Pullman", "Fantasy"],
+  ["American Gods", "Neil Gaiman", "Fantasy"],
+
+  ["Dune", "Frank Herbert", "Science Fiction"],
+  ["Dune Messiah", "Frank Herbert", "Science Fiction"],
+  ["Foundation", "Isaac Asimov", "Science Fiction"],
+  ["I, Robot", "Isaac Asimov", "Science Fiction"],
+  ["The Martian", "Andy Weir", "Science Fiction"],
+  ["Project Hail Mary", "Andy Weir", "Science Fiction"],
+  ["Ender's Game", "Orson Scott Card", "Science Fiction"],
+  ["Neuromancer", "William Gibson", "Science Fiction"],
+  ["Snow Crash", "Neal Stephenson", "Science Fiction"],
+  ["Ready Player One", "Ernest Cline", "Science Fiction"],
+  ["The Left Hand of Darkness", "Ursula K. Le Guin", "Science Fiction"],
+  ["A Wrinkle in Time", "Madeleine L'Engle", "Science Fiction"],
+  ["The Hitchhiker's Guide to the Galaxy", "Douglas Adams", "Science Fiction"],
+
+  ["The Da Vinci Code", "Dan Brown", "Mystery"],
+  ["Angels and Demons", "Dan Brown", "Mystery"],
+  ["The Girl with the Dragon Tattoo", "Stieg Larsson", "Mystery"],
+  ["Gone Girl", "Gillian Flynn", "Mystery"],
+  ["And Then There Were None", "Agatha Christie", "Mystery"],
+  ["Murder on the Orient Express", "Agatha Christie", "Mystery"],
+  ["The Murder of Roger Ackroyd", "Agatha Christie", "Mystery"],
+  ["The Hound of the Baskervilles", "Arthur Conan Doyle", "Mystery"],
+  ["The Adventures of Sherlock Holmes", "Arthur Conan Doyle", "Mystery"],
+  ["Rebecca", "Daphne du Maurier", "Mystery"],
+
+  ["The Hunger Games", "Suzanne Collins", "Young Adult"],
+  ["Catching Fire", "Suzanne Collins", "Young Adult"],
+  ["Mockingjay", "Suzanne Collins", "Young Adult"],
+  ["Divergent", "Veronica Roth", "Young Adult"],
+  ["The Fault in Our Stars", "John Green", "Young Adult"],
+  ["Looking for Alaska", "John Green", "Young Adult"],
+  ["Percy Jackson and the Lightning Thief", "Rick Riordan", "Young Adult"],
+  ["The Sea of Monsters", "Rick Riordan", "Young Adult"],
+  ["The Titan's Curse", "Rick Riordan", "Young Adult"],
+  ["The Maze Runner", "James Dashner", "Young Adult"],
+  ["The Giver", "Lois Lowry", "Young Adult"],
+
+  ["The Diary of a Young Girl", "Anne Frank", "Biography"],
+  ["Long Walk to Freedom", "Nelson Mandela", "Biography"],
+  ["Wings of Fire", "A. P. J. Abdul Kalam", "Biography"],
+  ["Steve Jobs", "Walter Isaacson", "Biography"],
+  ["Einstein: His Life and Universe", "Walter Isaacson", "Biography"],
+  ["The Story of My Experiments with Truth", "Mahatma Gandhi", "Biography"],
+  ["Becoming", "Michelle Obama", "Biography"],
+  ["I Am Malala", "Malala Yousafzai", "Biography"],
+
+  ["Sapiens", "Yuval Noah Harari", "History"],
+  ["Homo Deus", "Yuval Noah Harari", "History"],
+  ["Guns, Germs, and Steel", "Jared Diamond", "History"],
+  ["A People's History of the United States", "Howard Zinn", "History"],
+  ["The Silk Roads", "Peter Frankopan", "History"],
+  ["The Rise and Fall of the Third Reich", "William L. Shirer", "History"],
+  ["SPQR", "Mary Beard", "History"],
+  ["India After Gandhi", "Ramachandra Guha", "History"],
+  ["The Discovery of India", "Jawaharlal Nehru", "History"],
+
+  ["The Alchemist", "Paulo Coelho", "Philosophy"],
+  ["Siddhartha", "Hermann Hesse", "Philosophy"],
+  ["Meditations", "Marcus Aurelius", "Philosophy"],
+  ["The Republic", "Plato", "Philosophy"],
+  ["Thus Spoke Zarathustra", "Friedrich Nietzsche", "Philosophy"],
+  ["Man's Search for Meaning", "Viktor Frankl", "Philosophy"],
+  ["The Prophet", "Kahlil Gibran", "Philosophy"],
+
+  ["The Kite Runner", "Khaled Hosseini", "Asian Literature"],
+  ["A Thousand Splendid Suns", "Khaled Hosseini", "Asian Literature"],
+  ["The God of Small Things", "Arundhati Roy", "Asian Literature"],
+  ["Midnight's Children", "Salman Rushdie", "Asian Literature"],
+  ["The White Tiger", "Aravind Adiga", "Asian Literature"],
+  ["The Palace of Illusions", "Chitra Banerjee Divakaruni", "Asian Literature"],
+  ["Norwegian Wood", "Haruki Murakami", "Asian Literature"],
+  ["Kafka on the Shore", "Haruki Murakami", "Asian Literature"],
+  ["The Wind-Up Bird Chronicle", "Haruki Murakami", "Asian Literature"],
+  ["Pachinko", "Min Jin Lee", "Asian Literature"],
+  ["Memoirs of a Geisha", "Arthur Golden", "Asian Literature"]
+];
+
+const bookGrid = document.getElementById("bookGrid");
+const searchInput = document.getElementById("searchInput");
+const genreFilter = document.getElementById("genreFilter");
+const stats = document.getElementById("stats");
+const noResults = document.getElementById("noResults");
+
+function renderBooks() {
+  const searchText = searchInput.value.toLowerCase();
+  const selectedGenre = genreFilter.value;
+
+  const filteredBooks = books.filter(book => {
+    const title = book[0].toLowerCase();
+    const author = book[1].toLowerCase();
+    const genre = book[2];
+
+    const matchesSearch =
+      title.includes(searchText) ||
+      author.includes(searchText) ||
+      genre.toLowerCase().includes(searchText);
+
+    const matchesGenre =
+      selectedGenre === "all" || genre === selectedGenre;
+
+    return matchesSearch && matchesGenre;
+  });
+
+  bookGrid.innerHTML = "";
+
+  filteredBooks.forEach((book, index) => {
+    const card = document.createElement("article");
+    card.className = "book-card";
+    card.style.animation = `fadeUp .45s ease forwards`;
+    card.innerHTML = `
+      <div class="book-cover">📖</div>
+      <span class="genre">${book[2]}</span>
+      <h2>${book[0]}</h2>
+      <p class="author">By ${book[1]}</p>
+      <p class="desc">
+        A famous and loved book available in the BookWorm student library collection.
+      </p>
+    `;
+    bookGrid.appendChild(card);
+  });
+
+  stats.textContent = `Showing ${filteredBooks.length} of ${books.length} books`;
+  noResults.style.display = filteredBooks.length === 0 ? "block" : "none";
+}
+
+searchInput.addEventListener("input", renderBooks);
+genreFilter.addEventListener("change", renderBooks);
+
+renderBooks();
+</script>
+
+</body>
+</html>
